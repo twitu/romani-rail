@@ -3,7 +3,7 @@ import { arrivalDayOffset, buildIndex, fmtDur, fmtTime, placeOf, search, type Da
 import { MapView, type MapDest, type MapPoint } from "./map";
 import { About, Detail, OriginSearch, ResultList, Rules } from "./ui";
 import { PlanView } from "./planview";
-import { planRoutesAnyDay, type Plan } from "./plan";
+import { hopAlternatives, planRoutesAnyDay, swapHop, type Plan } from "./plan";
 import { CLASSIC_RULES, DEFAULT_RULES, readHash, toQuery, writeHash, type Chosen, type Rules as RulesT } from "./state";
 import { dateLabel, weekdayOf } from "./widgets";
 
@@ -87,12 +87,19 @@ function Main({ ix }: { ix: Index }) {
   // planner (debounced so dragging a slider stays smooth)
   const dRules = useDebounced(rules, 250);
   const pending = dRules !== rules;
-  const plans: Plan[] = useMemo(() => {
-    if (tab !== "plan" || !to) return [];
-    const { origin: _o, weekday: _w, ...q } = toQuery(dRules, []);
-    return planRoutesAnyDay(ix, origin, to, q, dRules.weekday, hops);
-  }, [ix, tab, origin, to, dRules, hops]);
+  const qPlan = useMemo(() => { const { origin: _o, weekday: _w, ...q } = toQuery(dRules, []); return q; }, [dRules]);
+  const found0: Plan[] = useMemo(() => (tab !== "plan" || !to ? [] : planRoutesAnyDay(ix, origin, to, qPlan, dRules.weekday, hops)), [ix, tab, origin, to, qPlan, dRules, hops]);
+  const planId = (p: Plan) => p.hops.map((h) => `${h.leg.train}:${h.leg.i}`).join(">") + "@" + p.startDay;
+  // a hop edited by the traveller replaces the found plan until the search results change
+  const [edit, setEdit] = useState<{ base: string; plan: Plan } | null>(null);
+  const plans: Plan[] = found0.map((p, i) => (i === pick && edit && edit.base === planId(p) ? edit.plan : p));
   const plan = plans[Math.min(pick, Math.max(plans.length - 1, 0))] ?? null;
+  const alts = (p: Plan, k: number) => hopAlternatives(ix, p, qPlan, k);
+  const pickTrain = (p: Plan, k: number, leg: Leg) => {
+    const next = swapHop(ix, p, qPlan, k, leg);
+    const base = found0[pick];
+    if (next && base) setEdit({ base: planId(base), plan: next });
+  };
 
   // ---- map ----
   useEffect(() => {
@@ -201,7 +208,7 @@ function Main({ ix }: { ix: Index }) {
         <div class="scroll">
           {tab === "plan" ? (
             <PlanView ix={ix} from={origin} to={to} hops={hops} plans={plans} pick={Math.min(pick, Math.max(plans.length - 1, 0))} date={startDate} pending={pending}
-              onFrom={reset} onTo={(p) => { setTo(p); setPick(0); }} onHops={(n) => { setHops(n); setPick(0); }} onPick={setPick} onUse={usePlan} onSwap={swap}
+              onFrom={reset} onTo={(p) => { setTo(p); setPick(0); }} onHops={(n) => { setHops(n); setPick(0); }} onPick={setPick} onUse={usePlan} onSwap={swap} alts={alts} onTrain={pickTrain}
               middle={<Rules r={rules} onChange={setRules} onClassic={() => setRules({ ...CLASSIC_RULES, weekday: rules.weekday })} count={plans.length} date={startDate} onDate={setDate} open={rulesOpen} onToggle={() => setRulesOpen(!rulesOpen)} />} />
           ) : sel ? (
             <Detail ix={ix} dest={sel} routeLeg={routeLeg} onRoute={setRouteLeg} onBack={() => { setSelected(null); setRouteLeg(null); }} onContinue={(l) => goOn(sel, l)} onPlan={() => planFromHere(sel)} />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildIndex, DEFAULT_QUERY, type Data, type Place } from "./engine";
-import { planRoutes, planRoutesAnyDay } from "./plan";
+import { hopAlternatives, planRoutes, planRoutesAnyDay, swapHop } from "./plan";
 
 // A -> B (Mon night) -> C (Tue night); a direct A -> C does not exist.
 const data: Data = {
@@ -38,5 +38,15 @@ describe("planRoutes", () => {
     const r = planRoutesAnyDay(ix, place(0), place(2), q, null, 3);
     expect(r).toHaveLength(1);
     expect(r[0].startDay).toBe(0); // Monday
+  });
+  it("offers alternates per hop and re-checks the later hops", () => {
+    // a second Mon-night train A->B that arrives a day later, so train 2 (Tue only) no longer connects
+    const d2: Data = { ...data, trains: [...data.trains, { n: "3", nm: "Slow", k: 1, d: 0b0000001, s: [0, 1], a: [1260, 3270], p: [1260, 3270], x: [0, 500] }] };
+    const ix2 = buildIndex(d2);
+    const [plan] = planRoutes(ix2, place(0), place(2), q, 0, 3);
+    expect(plan.hops[0].leg.train).toBe(0);
+    expect(hopAlternatives(ix2, plan, q, 0).map((l) => l.train)).toEqual([0]); // "Slow" would break hop 2, so it is not offered
+    const same = swapHop(ix2, plan, q, 0, plan.hops[0].leg);
+    expect(same?.hops.map((h) => h.leg.train)).toEqual([0, 1]);
   });
 });

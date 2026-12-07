@@ -1,4 +1,5 @@
-import { dayNames, WEEKDAYS, fmtDur, fmtTime, sleepMinutes, arrivalDayOffset, type Index, type Place } from "./engine";
+import { dayNames, WEEKDAYS, fmtDur, fmtTime, sleepMinutes, arrivalDayOffset, type Index, type Leg, type Place } from "./engine";
+import { useState } from "preact/hooks";
 import type { Plan } from "./plan";
 import { dateLabel, Segmented } from "./widgets";
 import { OriginSearch } from "./ui";
@@ -7,9 +8,11 @@ import type { ComponentChildren } from "preact";
 interface Props {
   ix: Index; from: Place; to: Place | null; hops: number; plans: Plan[]; pick: number; date: string | null; pending: boolean;
   onFrom: (p: Place) => void; onTo: (p: Place) => void; onHops: (n: number) => void; onPick: (i: number) => void; onUse: (p: Plan) => void; onSwap: () => void; middle?: ComponentChildren;
+  alts: (plan: Plan, k: number) => Leg[]; onTrain: (plan: Plan, k: number, leg: Leg) => void;
 }
 
-function Steps({ ix, plan, date, weekday }: { ix: Index; plan: Plan; date: string | null; weekday: boolean }) {
+function Steps({ ix, plan, date, weekday, alts, onTrain }: { ix: Index; plan: Plan; date: string | null; weekday: boolean; alts: (plan: Plan, k: number) => Leg[]; onTrain: (plan: Plan, k: number, leg: Leg) => void }) {
+  const [open, setOpen] = useState<number | null>(null);
   let day = 0; // days after the first departure
   const rows: preact.JSX.Element[] = [];
   const when = (d: number, t: number) => `${dateLabel(date, d) ?? (plan.startDay !== null ? WEEKDAYS[(plan.startDay + d) % 7] : `Day ${d + 1}`)} · ${fmtTime(t)}`;
@@ -26,6 +29,23 @@ function Steps({ ix, plan, date, weekday }: { ix: Index; plan: Plan; date: strin
       <li class="ride">
         <span class="no">{t.n}</span> {t.nm}
         <small>{h.leg.km} km · {fmtDur(h.leg.arr - h.leg.dep)} · asleep about {Math.round(sleepMinutes(h.leg.dep, h.leg.arr) / 60)} h{weekday ? "" : ` · ${dayNames(h.leg.depDays)}`}</small>
+        <button class="link alt-toggle" aria-expanded={open === k} onClick={() => setOpen(open === k ? null : k)}>{open === k ? "Keep this train" : "Change train"}</button>
+        {open === k && (
+          <ul class="alts" aria-label={`Trains from ${h.from.label} to ${h.to.label}`}>
+            {alts(plan, k).map((l) => {
+              const at = ix.data.trains[l.train];
+              const cur = l.train === h.leg.train && l.i === h.leg.i && l.j === h.leg.j;
+              return (
+                <li>
+                  <button class={cur ? "alt on" : "alt"} aria-pressed={cur} onClick={() => { onTrain(plan, k, l); setOpen(null); }}>
+                    <span class="no">{at.n}</span><b>{at.nm}</b>
+                    <small>{fmtTime(l.dep)} → {fmtTime(l.arr)} · {fmtDur(l.arr - l.dep)} · {l.km} km · asleep about {Math.round(l.sleepMin / 60)} h{weekday ? "" : ` · ${dayNames(l.depDays)}`}</small>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </li>,
     );
     day += off;
@@ -61,7 +81,7 @@ export function PlanView(p: Props) {
           </button>
           {i === p.pick && (
             <>
-              <Steps ix={ix} plan={plan} date={p.date} weekday={p.date !== null || plan.startDay !== null} />
+              <Steps ix={ix} plan={plan} date={p.date} weekday={p.date !== null || plan.startDay !== null} alts={p.alts} onTrain={p.onTrain} />
               <div class="actions"><button class="btn" onClick={() => p.onUse(plan)}>Edit this route</button></div>
             </>
           )}

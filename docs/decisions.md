@@ -14,3 +14,4 @@
 - 2026-12-07 Wording: the action is "Hop through {city}", never "Sleep in". A trip is a list of hops, each one night train.
 - 2026-12-07 Route planner: from city A to city B in at most 1-4 night hops, a day in each middle city. With no date chosen it tries every start weekday, so each plan is feasible on a real day.
 - 2026-12-07 Night rules are touch sliders (leave, arrive, ride) plus a three-week date strip, collapsed by default. On phones the panel is a three-position bottom sheet (peek, half, full).
+- 2026-12-07: Each hop of a planned route offers alternate trains ("Change train"). Only trains that keep later hops workable are listed. Choices are not saved in the share hash; "Edit this route" saves them.

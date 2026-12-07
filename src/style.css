@@ -197,3 +197,12 @@ input[type="text"], .origin input, .about input { width: 100%; padding: 11px 12p
 .sortbar { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .sortbar label { color: var(--mute); font-size: 13px; }
 .sortbar select { flex: 0 1 auto; min-height: 40px; padding: 8px 12px; background: var(--raise); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; }
+
+/* alternate trains on a hop */
+.alt-toggle { padding: 4px 0 !important; font-size: 13px !important; }
+.alts { list-style: none; margin: 6px 0 4px; padding: 0; display: grid; gap: 6px; }
+.alt { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; width: 100%; padding: 9px 10px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--night); }
+.alt b { font-size: 14px; }
+.alt small { grid-column: 1 / 3; color: var(--mute); font-size: 12.5px; }
+.alt.on { border-color: var(--sig); background: var(--raise); }
+.alt:hover { border-color: var(--mute); }
