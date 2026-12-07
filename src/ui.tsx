@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { dayNames, findStations, fmtDur, fmtTime, sleepMinutes, WEEKDAYS, type Dest, type Index, type Leg, type Place } from "./engine";
+import { dayNames, findStations, fmtDur, fmtTime, sleepMinutes, type Dest, type Index, type Leg, type Place } from "./engine";
 import { dawnColor, DAWN } from "./colors";
+import { Collapse, DateStrip, DualRange } from "./widgets";
 import { fetchLive, getKey, setKey, type Live } from "./live";
 import type { Rules } from "./state";
 
 // ---------- origin search ----------
-export function OriginSearch({ ix, value, onPick }: { ix: Index; value: string; onPick: (p: Place) => void }) {
+export function OriginSearch({ ix, value, onPick, label = "Leaving from", id = "origin", placeholder }: { ix: Index; value: string; onPick: (p: Place) => void; label?: string; id?: string; placeholder?: string }) {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [cur, setCur] = useState(0);
@@ -18,10 +19,10 @@ export function OriginSearch({ ix, value, onPick }: { ix: Index; value: string; 
   };
   return (
     <div class="origin">
-      <label for="origin-input">Leaving from</label>
+      <label for={`${id}-input`}>{label}</label>
       <input
-        id="origin-input" role="combobox" aria-expanded={open && hits.length > 0} aria-controls="origin-list" autocomplete="off"
-        placeholder={value || "Search a city or station"} value={text}
+        id={`${id}-input`} role="combobox" aria-expanded={open && hits.length > 0} aria-controls={`${id}-list`} autocomplete="off" enterkeyhint="go"
+        placeholder={value || placeholder || "Search a city or station"} value={text}
         onInput={(e) => { setText((e.target as HTMLInputElement).value); setOpen(true); setCur(0); }}
         onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
@@ -32,7 +33,7 @@ export function OriginSearch({ ix, value, onPick }: { ix: Index; value: string; 
         }}
       />
       {open && hits.length > 0 && (
-        <ul id="origin-list" role="listbox" class="suggest">
+        <ul id={`${id}-list`} role="listbox" class="suggest">
           {hits.map((h, i) => (
             <li role="option" aria-selected={i === cur} class={i === cur ? "on" : ""} onMouseDown={() => pick(i)}>
               <span>{h.label}</span><small>{h.sub}</small>
@@ -44,62 +45,35 @@ export function OriginSearch({ ix, value, onPick }: { ix: Index; value: string; 
   );
 }
 
-// ---------- night ribbon + rules ----------
-const AXIS0 = 900, AXIS1 = 2280; // 15:00 -> 14:00 next day
-const ax = (m: number) => (m < AXIS0 ? m + 1440 : m);
-const pct = (m: number) => ((ax(m) - AXIS0) / (AXIS1 - AXIS0)) * 100;
+// ---------- night rules ----------
+const dusk = "linear-gradient(90deg, #3a4bc0, #1b2260 55%, #0d1230)";
+const dawn = (min: number, max: number) => {
+  const pc = (m: number) => Math.max(0, Math.min(100, ((m - min) / (max - min)) * 100)).toFixed(1);
+  return `linear-gradient(90deg, #1b2260 0%, ${DAWN.map(([h, c]) => `${c} ${pc(h * 60)}%`).join(", ")}, #ffe28f 100%)`;
+};
+const hourTicks = (hs: number[]) => hs.map((h) => ({ v: h * 60, text: String(h % 24).padStart(2, "0") }));
 
-function NightRibbon({ r }: { r: Rules }) {
-  const dep = [pct(r.dFrom), pct(r.dTo)], arr = [pct(r.aFrom), pct(r.aTo)];
-  const stops = DAWN.map(([h, c]) => `${c} ${pct(h * 60)}%`).join(", ");
-  const ticks = [18, 21, 24, 3, 6, 9, 12];
-  return (
-    <div class="ribbon" role="img" aria-label={`Leave ${fmtTime(r.dFrom)} to ${fmtTime(r.dTo)}, arrive ${fmtTime(r.aFrom)} to ${fmtTime(r.aTo)}`}>
-      <div class="track" style={{ background: `linear-gradient(90deg, #1b2260 0%, #141a4a ${pct(23 * 60)}%, #0d1230 ${pct(1.5 * 60)}%, ${stops}, #ffe28f 100%)` }}>
-        <span class="win dep" style={{ left: `${dep[0]}%`, width: `${Math.max(dep[1] - dep[0], 1)}%` }} />
-        <span class="win arr" style={{ left: `${arr[0]}%`, width: `${Math.max(arr[1] - arr[0], 1)}%` }} />
-      </div>
-      <div class="ticks">{ticks.map((h) => <span style={{ left: `${pct(h * 60)}%` }}>{String(h % 24).padStart(2, "0")}</span>)}</div>
-    </div>
-  );
+export function rulesSummary(r: Rules, date: string | null): string {
+  return `${fmtTime(r.dFrom)}–${fmtTime(r.dTo)} → ${fmtTime(r.aFrom)}–${fmtTime(r.aTo)} · ${r.minH}–${r.maxH} h${date ? "" : ""}`;
 }
 
-const half = (from: number, to: number) => Array.from({ length: (to - from) / 30 + 1 }, (_, i) => from + i * 30);
-function TimeSelect({ id, value, options, onChange }: { id: string; value: number; options: number[]; onChange: (v: number) => void }) {
-  return (
-    <select id={id} value={value} onChange={(e) => onChange(Number((e.target as HTMLSelectElement).value))}>
-      {options.map((o) => <option value={o}>{fmtTime(o)}</option>)}
-    </select>
-  );
-}
-
-export function Rules({ r, onChange, onClassic, count }: { r: Rules; onChange: (r: Rules) => void; onClassic: () => void; count: number }) {
+export function Rules({ r, onChange, onClassic, count, date, onDate, open, onToggle }: {
+  r: Rules; onChange: (r: Rules) => void; onClassic: () => void; count: number; date: string | null; onDate: (d: string | null) => void; open: boolean; onToggle: () => void;
+}) {
   const set = (p: Partial<Rules>) => onChange({ ...r, ...p });
   return (
-    <section class="rules" aria-label="Night rules">
-      <NightRibbon r={r} />
-      <div class="grid">
-        <label for="d-from">Leave</label>
-        <div class="pair"><TimeSelect id="d-from" value={r.dFrom} options={half(900, 1560)} onChange={(v) => set({ dFrom: v, dTo: Math.max(v, r.dTo) })} /><span>to</span><TimeSelect id="d-to" value={r.dTo} options={half(900, 1560)} onChange={(v) => set({ dTo: v, dFrom: Math.min(v, r.dFrom) })} /></div>
-        <label for="a-from">Arrive</label>
-        <div class="pair"><TimeSelect id="a-from" value={r.aFrom} options={half(180, 840)} onChange={(v) => set({ aFrom: v, aTo: Math.max(v, r.aTo) })} /><span>to</span><TimeSelect id="a-to" value={r.aTo} options={half(180, 840)} onChange={(v) => set({ aTo: v, aFrom: Math.min(v, r.aFrom) })} /></div>
-        <label for="h-min">Ride</label>
-        <div class="pair">
-          <select id="h-min" value={r.minH} onChange={(e) => set({ minH: Number((e.target as HTMLSelectElement).value), maxH: Math.max(r.maxH, Number((e.target as HTMLSelectElement).value)) })}>{Array.from({ length: 20 }, (_, i) => i + 2).map((h) => <option value={h}>{h} h</option>)}</select>
-          <span>to</span>
-          <select id="h-max" value={r.maxH} onChange={(e) => set({ maxH: Number((e.target as HTMLSelectElement).value), minH: Math.min(r.minH, Number((e.target as HTMLSelectElement).value)) })}>{Array.from({ length: 30 }, (_, i) => i + 3).map((h) => <option value={h}>{h} h</option>)}</select>
-        </div>
-      </div>
-      <div class="days" role="group" aria-label="Departure day">
-        <button class={r.weekday === null ? "chip on" : "chip"} aria-pressed={r.weekday === null} onClick={() => set({ weekday: null })}>Any day</button>
-        {WEEKDAYS.map((d, i) => <button class={r.weekday === i ? "chip on" : "chip"} aria-pressed={r.weekday === i} onClick={() => set({ weekday: i })}>{d}</button>)}
-      </div>
+    <Collapse open={open} onToggle={onToggle} summary={<><b>Night rules</b><small>{rulesSummary(r, date)}</small></>}>
+      <p class="hint">Leave in the evening, wake up somewhere new.</p>
+      <DualRange label="Leave" min={900} max={1560} step={30} lo={r.dFrom} hi={r.dTo} onChange={(a, b) => set({ dFrom: a, dTo: b })} format={fmtTime} track={dusk} ticks={hourTicks([16, 19, 22, 25])} />
+      <DualRange label="Arrive" min={180} max={840} step={30} lo={r.aFrom} hi={r.aTo} onChange={(a, b) => set({ aFrom: a, aTo: b })} format={fmtTime} track={dawn(180, 840)} ticks={hourTicks([4, 6, 8, 10, 12])} />
+      <DualRange label="Ride" min={2} max={30} step={1} lo={r.minH} hi={r.maxH} onChange={(a, b) => set({ minH: a, maxH: b })} format={(v) => `${v} h`} track="linear-gradient(90deg, #27348b, #3b4bb8)" ticks={[6, 12, 18, 24, 30].map((v) => ({ v, text: String(v) }))} />
+      <div class="field"><span class="field-label">Leaving on</span><DateStrip value={date} onChange={onDate} /></div>
       <label class="check">
         <input type="checkbox" checked={r.berths} onChange={(e) => set({ berths: (e.target as HTMLInputElement).checked })} />
         <span>Skip short hops under 250 km <small>(sleeper trains are long-distance mail and express)</small></span>
       </label>
       <div class="rules-foot"><span aria-live="polite">{count} {count === 1 ? "place" : "places"} reachable</span><button class="link" onClick={onClassic}>Use 19–22 → 6–10</button></div>
-    </section>
+    </Collapse>
   );
 }
 
@@ -148,7 +122,7 @@ function NightStrip({ leg }: { leg: Leg }) {
   );
 }
 
-function LegCard({ ix, leg, onRoute, active, onContinue, destLabel }: { ix: Index; leg: Leg; onRoute: () => void; active: boolean; onContinue: () => void; destLabel: string }) {
+function LegCard({ ix, leg, onRoute, active, onContinue, destLabel, onPlan }: { ix: Index; leg: Leg; onRoute: () => void; active: boolean; onContinue: () => void; destLabel: string; onPlan: () => void }) {
   const t = ix.data.trains[leg.train];
   const [live, setLive] = useState<Live | string | null>(null);
   const sleep = Math.round(sleepMinutes(leg.dep, leg.arr) / 60);
@@ -162,8 +136,9 @@ function LegCard({ ix, leg, onRoute, active, onContinue, destLabel }: { ix: Inde
       <NightStrip leg={leg} />
       <p class="facts">Asleep on board about {sleep} h. Arrives {next ? "next morning" : "the same day"}. Leaves {dayNames(leg.depDays)}.</p>
       <div class="actions">
-        <button class="btn" onClick={onContinue}>Sleep in {destLabel}, then go on</button>
+        <button class="btn" onClick={onContinue}>Hop through {destLabel}</button>
         <button class="btn ghost" onClick={onRoute} aria-pressed={active}>{active ? "Hide stops" : "Show stops"}</button>
+        <button class="btn ghost" onClick={onPlan}>Plan a route here</button>
         {getKey() && <button class="btn ghost" onClick={async () => { setLive("Checking…"); try { setLive(await fetchLive(t.n)); } catch (e) { setLive((e as Error).message); } }}>Live status</button>}
       </div>
       {live && <p class="live" role="status">{typeof live === "string" ? live : `${live.status}${live.at ? ` · near ${live.at}` : ""} · checked ${live.fetched}`}</p>}
@@ -179,7 +154,7 @@ function LegCard({ ix, leg, onRoute, active, onContinue, destLabel }: { ix: Inde
   );
 }
 
-export function Detail({ ix, dest, routeLeg, onRoute, onBack, onContinue }: { ix: Index; dest: Dest; routeLeg: Leg | null; onRoute: (l: Leg | null) => void; onBack: () => void; onContinue: (l: Leg) => void }) {
+export function Detail({ ix, dest, routeLeg, onRoute, onBack, onContinue, onPlan }: { ix: Index; dest: Dest; routeLeg: Leg | null; onRoute: (l: Leg | null) => void; onBack: () => void; onContinue: (l: Leg) => void; onPlan: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { ref.current?.scrollTo({ top: 0 }); }, [dest.id]);
   return (
@@ -188,7 +163,7 @@ export function Detail({ ix, dest, routeLeg, onRoute, onBack, onContinue }: { ix
       <h2>{dest.label}</h2>
       <p class="sub">{dest.legs.length} overnight {dest.legs.length === 1 ? "train" : "trains"}. Best sleep first.</p>
       {dest.legs.map((l) => (
-        <LegCard ix={ix} leg={l} destLabel={dest.label} active={routeLeg === l} onRoute={() => onRoute(routeLeg === l ? null : l)} onContinue={() => onContinue(l)} />
+        <LegCard ix={ix} leg={l} destLabel={dest.label} active={routeLeg === l} onRoute={() => onRoute(routeLeg === l ? null : l)} onContinue={() => onContinue(l)} onPlan={onPlan} />
       ))}
     </div>
   );
@@ -202,7 +177,7 @@ export function About({ ix, onClose }: { ix: Index; onClose: () => void }) {
     <div class="scrim" onClick={onClose}>
       <dialog open class="about" onClick={(e) => e.stopPropagation()} aria-labelledby="about-h">
         <h2 id="about-h">About Romani Rail</h2>
-        <p>Pick a city, and see every place you can reach on one night train. Sleep on the train, wake up somewhere new, then pick the next night.</p>
+        <p>Pick a city and see every place you can reach on one night train. Hop through it, then take the next night train. Or plan a whole route from one city to another.</p>
         <h3>Where the data comes from</h3>
         <p>Timetable: the community <a href="https://github.com/Neo2308/indianrailways-gtfs" target="_blank" rel="noopener">Indian Railways GTFS feed</a>, version {m.feedVersion.slice(0, 10)}, {m.trains.toLocaleString()} regular trains and {m.stations.toLocaleString()} stations. Basemap: OpenFreeMap and OpenStreetMap contributors.</p>
         <h3>What to double-check</h3>

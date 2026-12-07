@@ -11,3 +11,6 @@
 - 2026-12-07 Data refresh runs monthly in `.github/workflows/refresh-data.yml` and opens a PR. Nothing is pushed or published without the user's say-so.
 - 2026-12-07 The berth checkbox only removes trips under 250 km. Chair-car and local trains are already dropped at build time, so the label says so.
 - 2026-12-07 `build_data.py` fails below 2,500 kept trains, and its special-train cutoff is the feed horizon minus 60 days, so a stale feed cannot silently empty the app.
+- 2026-12-07 Wording: the action is "Hop through {city}", never "Sleep in". A trip is a list of hops, each one night train.
+- 2026-12-07 Route planner: from city A to city B in at most 1-4 night hops, a day in each middle city. With no date chosen it tries every start weekday, so each plan is feasible on a real day.
+- 2026-12-07 Night rules are touch sliders (leave, arrive, ride) plus a three-week date strip, collapsed by default. On phones the panel is a three-position bottom sheet (peek, half, full).

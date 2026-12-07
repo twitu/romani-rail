@@ -9,7 +9,8 @@ The whole app runs in the browser. There is no server and no database. `npm run 
 - `scripts/build_data.py` turns the community [Indian Railways GTFS feed](https://github.com/Neo2308/indianrailways-gtfs) (refreshed May and Aug 2026) into one JSON file, `public/data/rail.json` (about 1.8 MB, 0.6 MB gzipped).
 - `src/engine.ts` answers "where can I sleep my way to?" in the browser. It tracks day rollovers, running days, and how many hours you sleep aboard (23:00 to 05:00).
 - `src/map.ts` draws the answer with MapLibre GL on free OpenFreeMap tiles. No API key is needed.
-- Trips of several nights are kept in the URL hash, so a link restores a whole trip.
+- `src/plan.ts` plans a route from one city to another, hopping through cities by night train (beam search over the overnight graph, weekday-aware). Each hop arrives in the morning and leaves the same evening.
+- Trips, plans, dates and night rules are kept in the URL hash, so a link restores the whole view.
 
 ## Run it
 

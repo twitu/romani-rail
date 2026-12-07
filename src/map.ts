@@ -62,7 +62,7 @@ export class MapView {
 
   private addLayers(font: string[]) {
     const m = this.map;
-    for (const id of ["arcs", "dests", "origin", "route", "route-stops", "trip"]) m.addSource(id, { type: "geojson", data: fc() });
+    for (const id of ["arcs", "dests", "origin", "route", "route-stops", "trip", "plan", "plan-pts"]) m.addSource(id, { type: "geojson", data: fc() });
     const label: any = {
       "text-font": font, "text-size": 12, "text-offset": [0, 0.9], "text-anchor": "top", "text-optional": true, "text-padding": 3,
     };
@@ -81,6 +81,10 @@ export class MapView {
     m.addLayer({ id: "dests-label", type: "symbol", source: "dests", minzoom: 3.6, layout: { ...label, "text-field": ["get", "label"], "symbol-sort-key": ["-", 0, ["get", "size"]] }, paint: halo });
     m.addLayer({ id: "route-stops", type: "circle", source: "route-stops", paint: { "circle-radius": 3, "circle-color": "#0d1230", "circle-stroke-color": "#f7c531", "circle-stroke-width": 1.5 } });
     m.addLayer({ id: "route-stops-label", type: "symbol", source: "route-stops", minzoom: 5.6, layout: { ...label, "text-field": ["get", "name"], "text-size": 11 }, paint: halo });
+    m.addLayer({ id: "plan", type: "line", source: "plan", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#f7c531", "line-width": 3.5 } });
+    m.addLayer({ id: "plan-pts", type: "circle", source: "plan-pts", paint: { "circle-radius": 11, "circle-color": ["case", ["get", "end"], "#ffe28f", "#f7c531"], "circle-stroke-color": "#0d1230", "circle-stroke-width": 2.5 } });
+    m.addLayer({ id: "plan-num", type: "symbol", source: "plan-pts", layout: { "text-font": font, "text-field": ["get", "n"], "text-size": 12, "text-allow-overlap": true, "text-ignore-placement": true }, paint: { "text-color": "#0d1230" } });
+    m.addLayer({ id: "plan-label", type: "symbol", source: "plan-pts", layout: { ...label, "text-field": ["get", "label"], "text-size": 13, "text-offset": [0, 1.3], "text-optional": false }, paint: halo });
     m.addLayer({ id: "origin", type: "circle", source: "origin", paint: { "circle-radius": 9, "circle-color": "#f7c531", "circle-stroke-color": "#0d1230", "circle-stroke-width": 3 } });
     m.addLayer({ id: "origin-label", type: "symbol", source: "origin", layout: { ...label, "text-field": ["get", "label"], "text-size": 13, "text-optional": false, "text-offset": [0, 1.2] }, paint: { ...halo, "text-color": "#f7c531" } });
   }
@@ -110,6 +114,13 @@ export class MapView {
   setRoute(stops: MapPoint[] | null) {
     this.src("route").setData(fc(stops ? [line(stops.map((s) => [s.lon, s.lat]))] : []));
     this.src("route-stops").setData(fc(stops ? stops.map((s) => pt(s.lon, s.lat, { name: s.name })) : []));
+  }
+
+  /** Draw a planned route: one line per hop and numbered stops. */
+  setPlan(stops: MapPoint[][] | null, labels: string[] = []) {
+    this.src("plan").setData(fc(stops ? stops.map((c) => line(c.map((s) => [s.lon, s.lat]))) : []));
+    const pts: MapPoint[] = stops ? [stops[0][0], ...stops.map((c) => c[c.length - 1])] : [];
+    this.src("plan-pts").setData(fc(pts.map((s, i) => pt(s.lon, s.lat, { n: i === 0 ? "A" : String(i), label: labels[i] ?? s.name, end: i === pts.length - 1 }))));
   }
 
   setTrip(chain: MapPoint[][]) {
