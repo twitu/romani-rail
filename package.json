@@ -1,18 +1,41 @@
 {
-  "name": "railway-data",
-  "version": "1.0.0",
-  "description": "https://data.gov.in/resource/indian-railways-time-table-trains-available-reservation-01112017",
-  "main": "railway_query.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "name": "romani-rail",
+  "version": "2.0.0",
+  "description": "Night-train explorer for India, fully client side",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
   },
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "data": "python3 scripts/build_data.py"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twitu/romani-rail.git"
+  },
+  "keywords": [],
   "author": "",
   "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/twitu/romani-rail/issues"
+  },
+  "homepage": "https://github.com/twitu/romani-rail#readme",
+  "private": "true",
   "dependencies": {
-    "@types/geojson": "^7946.0.14",
-    "@types/leaflet": "^1.9.8",
-    "leaflet": "^1.9.4",
-    "leaflet-search": "^4.0.0",
-    "sql.js": "^1.10.2"
+    "@fontsource-variable/archivo": "^5.3.1",
+    "maplibre-gl": "^6.21.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/geojson": "^7946.0.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

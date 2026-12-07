@@ -1,0 +1,18 @@
+# Rebuild the timetable from the upstream GTFS feed every month and open a PR if it changed.
+name: refresh-data
+on:
+  schedule: [{ cron: "0 4 1 * *" }]
+  workflow_dispatch:
+permissions: { contents: write, pull-requests: write }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rm -rf scripts/.cache && python3 scripts/build_data.py
+      - uses: peter-evans/create-pull-request@v6
+        with:
+          branch: data/refresh
+          title: "Refresh timetable data"
+          commit-message: "data: refresh timetable from upstream GTFS"
+          body: "Rebuilt public/data/rail.json from the upstream feed. Check the station and train counts in the job log."

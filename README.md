@@ -1,37 +1,34 @@
-# Structured data only available for 2017
+# Romani Rail
 
-https://data.gov.in/resource/indian-railways-time-table-trains-available-reservation-01112017
+Find every place you can reach on **one night train** in India. Go to sleep on the train, wake up in a new city, spend the day, and pick the next night.
 
-https://policymaps.esri.in/datasets/indian-railway-stations-2022
-# TAG latest data
+The whole app runs in the browser. There is no server and no database. `npm run build` makes a static folder (`dist/`) that you can host anywhere.
 
-Behind paywall. Paywall doesn't protect link. Data as jpg images. No structured data.
+## How it works
 
-On old SSL version causing errors
+- `scripts/build_data.py` turns the community [Indian Railways GTFS feed](https://github.com/Neo2308/indianrailways-gtfs) (refreshed May and Aug 2026) into one JSON file, `public/data/rail.json` (about 1.8 MB, 0.6 MB gzipped).
+- `src/engine.ts` answers "where can I sleep my way to?" in the browser. It tracks day rollovers, running days, and how many hours you sleep aboard (23:00 to 05:00).
+- `src/map.ts` draws the answer with MapLibre GL on free OpenFreeMap tiles. No API key is needed.
+- `src/plan.ts` plans a route from one city to another, hopping through cities by night train (beam search over the overnight graph, weekday-aware). Each hop arrives in the morning and leaves the same evening.
+- Trips, plans, dates and night rules are kept in the URL hash, so a link restores the whole view.
 
+## Run it
+
+```sh
+npm install
+npm run dev        # development
+npm test           # engine tests
+npm run build      # static site in dist/
+npm run data       # re-download the feed and rebuild public/data/rail.json
 ```
-(Caused by SSLError(SSLError(1, '[SSL: UNSAFE_LEGACY_RENEGOTIATION_DISABLED] unsafe legacy renegotiation disabled (_ssl.c:997)')))
-```
 
-use unsafe ssl config to connect - https://stackoverflow.com/questions/71603314/ssl-error-unsafe-legacy-renegotiation-disabled
+## Known limits
 
-funny shivaji terminus has two codes CSTM and CSMT because of a name change
+- The feed has no coach classes. "Likely to have berths" is a guess from train number, name and distance.
+- Only regular year-round trains are included. Dated special trains are dropped.
+- Routes join stops with straight lines, not the real track.
+- Timetables change: confirm on the official railway site before you book.
+- The upstream feed states no licence. Settle that before you publish a public copy.
+- Optional live status uses your own [Railcore](https://railcore.tech) key, pasted in About and stored in your browser. Their terms ask that keys stay on servers, and CORS is undocumented, so it may fail.
 
-For railway stations with coordinates -
-https://github.com/ashutiwari4/Indian-Railway-stations-location
-
-Preview map providers -
-https://leaflet-extras.github.io/leaflet-providers/preview/
-Pioneer and watercolor are pretty cool
-
-16M	train_details_2017.csv
-156K	railway_station_coordinates.csv
-35M	railway.db
-7.2M	train_schedule.db (without coords)
-3.2M	train_schedule.db.gz
-7.7M	train_schedule.db (with coords)
-
-
-Map bounds
-NE: 35.6573 112.17041
-SW: 7.99396 49.94385
+The first version (2017 data, Leaflet, sql.js) is kept in `legacy-2017/`. The case for open railway data is in `docs/why-railway-data.md`. Decisions are in `docs/decisions.md`.
