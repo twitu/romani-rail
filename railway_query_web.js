@@ -1,6 +1,6 @@
 // Load sql.js WebAssembly file
 let config = {
-  locateFile: () =>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.wasm",
+  locateFile: () => "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.wasm",
 };
 
 
@@ -59,13 +59,31 @@ let map = L.map('map', {
   maxBounds: bounds,
 }).fitBounds(bounds).setZoom(5);
 
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">Blah</a>'
-}).addTo(map);
+// L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+//   attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">Blah</a>'
+// }).addTo(map);
+
+// Get a free API key at https://www.thunderforest.com/docs/apikeys/
+L.tileLayer('https://tile.thunderforest.com/pioneer/{z}/{x}/{y}.png?apikey=YOUR_THUNDERFOREST_API_KEY').addTo(map);
 
 const input = document.getElementById('srcStationInput');
 const suggestions = document.getElementById('suggestions');
 const submitBtn = document.getElementById('submit');
+const redCrossIcon = L.icon({
+  iconUrl: 'red-marker.png',
+  iconSize: [20, 15], // size of the icon
+  iconAnchor: [10, 7], // point of the icon which will correspond to marker's location
+});
+const blackCrossIcon = L.icon({
+  iconUrl: 'black-marker.png',
+  iconSize: [20, 22], // size of the icon
+  iconAnchor: [10, 11], // point of the icon which will correspond to marker's location
+});
+const blackCircleIcon = L.icon({
+  iconUrl: 'black-circle.png',
+  iconSize: [20, 22], // size of the icon
+  iconAnchor: [10, 11], // point of the icon which will correspond to marker's location
+});
 
 function showSuggestions() {
   const value = input.value;
@@ -144,7 +162,7 @@ function run_query(sourceStation) {
 
 function show_station(station, startStation) {
   let train_name;
-  let marker = L.marker(station.slice(4, 6))
+  let marker = L.marker(station.slice(4, 6), { icon: blackCrossIcon })
     .addTo(map)
     .bindPopup("")
 
@@ -158,7 +176,7 @@ function show_station(station, startStation) {
     popup.setContent(train_name);
     showTrainRoute(station[0], startStation, station[2])
   })
-  
+
   marker.getElement().dataset.stnCode = station[2]
 
   return marker
@@ -167,12 +185,9 @@ function show_station(station, startStation) {
 function showSourceStation(stnCode) {
   let data = db.exec(`select station_name, lat, long from stations where station_code == "${stnCode}"`)
   data = data[0]['values'][0]
-  let marker = L.marker(data.slice(1, 3))
+  let marker = L.marker(data.slice(1, 3), { icon: blackCircleIcon })
     .bindPopup(data[0])
     .addTo(map)
-
-  marker._icon.classList.add("huechange");
-  marker.getElement().dataset.stnCode = stnCode
 
   return marker
 }
@@ -197,7 +212,7 @@ function showTrainRoute(trainCode, startStation, endStation) {
       takePoints = false
     }
   }
-  
+
   for (const marker of markerGroup) {
     if (![startStation, endStation].includes(marker.getElement().dataset.stnCode)) {
       marker.getElement().style.opacity = 0.5
