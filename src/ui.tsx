@@ -96,7 +96,7 @@ export function Rules({ r, onChange, onClassic, count }: { r: Rules; onChange: (
       </div>
       <label class="check">
         <input type="checkbox" checked={r.berths} onChange={(e) => set({ berths: (e.target as HTMLInputElement).checked })} />
-        <span>Only trains likely to have berths <small>(a guess: long-distance mail and express)</small></span>
+        <span>Skip short hops under 250 km <small>(sleeper trains are long-distance mail and express)</small></span>
       </label>
       <div class="rules-foot"><span aria-live="polite">{count} {count === 1 ? "place" : "places"} reachable</span><button class="link" onClick={onClassic}>Use 19–22 → 6–10</button></div>
     </section>

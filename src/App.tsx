@@ -43,6 +43,7 @@ function Main({ ix }: { ix: Index }) {
   const [open, setOpen] = useState(true);
   const [copied, setCopied] = useState(false);
   const mapEl = useRef<HTMLDivElement>(null);
+  const destsRef = useRef<Dest[]>([]);
   const view = useRef<MapView | null>(null);
   const [mapReady, setMapReady] = useState(false);
 
@@ -52,12 +53,13 @@ function Main({ ix }: { ix: Index }) {
   // A trip should go somewhere new each night, so hide places already slept in.
   const found = useMemo(() => search(ix, toQuery(rules, here.stations)).filter((d) => !d.stations.some((s) => visited.has(s))), [ix, rules, here, visited]);
   const dests = useMemo(() => [...found].sort(SORTS[sort].fn), [found, sort]);
+  destsRef.current = dests;
   const sel = dests.find((d) => d.id === selected) ?? null;
   const hereCenter = useMemo(() => { const s = ix.data.stations[here.stations[0]]; return { lat: s[2], lon: s[3], label: here.label }; }, [ix, here]);
 
   // map lifecycle
   useEffect(() => {
-    const v = new MapView(mapEl.current!, { onSelect: (id) => { setSelected(id); setRouteLeg(null); if (id) setOpen(true); } });
+    const v = new MapView(mapEl.current!, { onSelect: (id) => { setSelected(id); setRouteLeg(id ? (destsRef.current.find((d) => d.id === id)?.legs[0] ?? null) : null); if (id) setOpen(true); } });
     view.current = v;
     v.ready.then(() => setMapReady(true));
     return () => v.map?.remove();

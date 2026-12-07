@@ -19,31 +19,30 @@ NAMES = {
     "HWH": "Howrah Jn", "SDAH": "Sealdah", "KOAA": "Kolkata Terminal", "SHM": "Shalimar",
     "NDLS": "New Delhi", "DLI": "Old Delhi", "NZM": "Hazrat Nizamuddin", "ANVT": "Anand Vihar Terminal",
     "DEE": "Delhi Sarai Rohilla", "CSMT": "Mumbai CSMT", "LTT": "Lokmanya Tilak Terminus",
-    "BDTS": "Bandra Terminus", "BCT": "Mumbai Central", "DR": "Dadar", "MAS": "Chennai Central",
+    "BDTS": "Bandra Terminus", "MMCT": "Mumbai Central", "DR": "Dadar", "MAS": "Chennai Central",
     "MS": "Chennai Egmore", "SBC": "Bengaluru City (KSR)", "YPR": "Yesvantpur Jn", "BNC": "Bengaluru Cantt",
     "SC": "Secunderabad Jn", "HYB": "Hyderabad Deccan (Nampally)", "KCG": "Kacheguda", "PUNE": "Pune Jn",
     "ADI": "Ahmedabad Jn", "JP": "Jaipur Jn", "LKO": "Lucknow Charbagh", "LJN": "Lucknow Jn",
     "PNBE": "Patna Jn", "GHY": "Guwahati", "BBS": "Bhubaneswar", "VSKP": "Visakhapatnam Jn",
     "BZA": "Vijayawada Jn", "TVC": "Thiruvananthapuram Central", "ERS": "Ernakulam Jn",
     "CBE": "Coimbatore Jn", "MDU": "Madurai Jn", "NGP": "Nagpur Jn", "BPL": "Bhopal Jn",
-    "CNB": "Kanpur Central", "BSB": "Varanasi Jn", "ALD": "Prayagraj Jn", "GKP": "Gorakhpur Jn",
+    "CNB": "Kanpur Central", "BSB": "Varanasi Jn", "PRYJ": "Prayagraj Jn", "GKP": "Gorakhpur Jn",
     "JAT": "Jammu Tawi", "ASR": "Amritsar Jn", "CDG": "Chandigarh", "UDZ": "Udaipur City",
     "JU": "Jodhpur Jn", "BKN": "Bikaner Jn", "AII": "Ajmer Jn", "RNC": "Ranchi Jn", "TATA": "Tatanagar Jn",
     "NJP": "New Jalpaiguri", "DBRG": "Dibrugarh", "KYN": "Kalyan Jn", "MAO": "Madgaon Jn",
     "SBP": "Sambalpur", "PURI": "Puri", "RJT": "Rajkot Jn", "BVC": "Bhavnagar Terminus",
-    "ST": "Surat", "BRC": "Vadodara Jn", "INDB": "Indore Jn", "JBP": "Jabalpur", "RPR": "Raipur Jn",
+    "ST": "Surat", "BRC": "Vadodara Jn", "INDB": "Indore Jn", "JBP": "Jabalpur",
     "DDN": "Dehradun", "HW": "Haridwar Jn", "KGM": "Kathgodam", "TPTY": "Tirupati", "MYS": "Mysuru Jn",
-    "UBL": "Hubballi Jn", "SRR": "Shri Ganganagar", "GWL": "Gwalior Jn", "AGC": "Agra Cantt",
-    "MTJ": "Mathura Jn", "JHS": "Jhansi Jn", "KTE": "Katni Jn", "NGT": "Nagapattinam", "CAN": "Kannur",
+    "UBL": "Hubballi Jn", "SGNR": "Shri Ganganagar", "GWL": "Gwalior Jn", "AGC": "Agra Cantt",
+    "MTJ": "Mathura Jn", "VGLJ": "Jhansi Jn", "KTE": "Katni Jn", "NGT": "Nagapattinam", "CAN": "Kannur",
     "CLT": "Kozhikode", "MAQ": "Mangaluru Central", "MAJN": "Mangaluru Jn", "KYQ": "Kamakhya Jn",
     "AGTL": "Agartala", "SGUJ": "Siliguri Jn", "BWN": "Barddhaman Jn", "ASN": "Asansol Jn",
     "DHN": "Dhanbad Jn", "GAYA": "Gaya Jn", "MFP": "Muzaffarpur Jn", "DBG": "Darbhanga Jn",
     "RXL": "Raxaul Jn", "SPJ": "Samastipur Jn", "BJU": "Barauni Jn", "KIR": "Katihar Jn",
     "BE": "Bareilly", "MB": "Moradabad", "LDH": "Ludhiana Jn", "FZR": "Firozpur Cantt",
-    "SLN": "Sultanpur Jn", "FD": "Faizabad Jn", "AY": "Ayodhya Jn", "DDU": "Pt DD Upadhyaya Jn",
-    "R": "Raipur Jn", "BSL": "Bhusaval Jn", "NK": "Nashik Road", "AWB": "Aurangabad", "SUR": "Solapur",
-    "KOP": "Kolhapur CSMT", "GR": "Gondia Jn", "WL": "Warangal", "KZJ": "Kazipet Jn", "TPJ": "Tiruchchirappalli Jn",
-    "MV": "Madurai Jn", "QLN": "Kollam Jn", "SA": "Salem Jn", "ED": "Erode Jn", "TJ": "Thanjavur Jn",
+    "SLN": "Sultanpur Jn", "AY": "Ayodhya Dham Jn", "DDU": "Pt DD Upadhyaya Jn",
+    "R": "Raipur Jn", "BSL": "Bhusaval Jn", "NK": "Nashik Road", "SUR": "Solapur",
+    "KOP": "Kolhapur CSMT", "G": "Gondia Jn", "WL": "Warangal", "KZJ": "Kazipet Jn", "TPJ": "Tiruchchirappalli Jn", "QLN": "Kollam Jn", "SA": "Salem Jn", "ED": "Erode Jn", "TJ": "Thanjavur Jn",
     "RMM": "Rameswaram", "CAPE": "Kanniyakumari", "NCJ": "Nagercoil Jn", "JTJ": "Jolarpettai",
 }
 
@@ -51,7 +50,7 @@ NAMES = {
 CITIES = {
     "Kolkata": ["HWH", "SDAH", "KOAA", "SHM", "BNJ"],
     "Delhi": ["NDLS", "DLI", "NZM", "ANVT", "DEE", "DSA", "DSB"],
-    "Mumbai": ["CSMT", "LTT", "BDTS", "BCT", "DR", "BVI", "TNA"],
+    "Mumbai": ["CSMT", "LTT", "BDTS", "MMCT", "DR", "BVI", "TNA"],
     "Chennai": ["MAS", "MS", "MSB"],
     "Bengaluru": ["SBC", "YPR", "BNC", "KJM"],
     "Hyderabad": ["SC", "HYB", "KCG"],
@@ -154,6 +153,11 @@ def main():
         assert [int(r[k]) for k in days_full] == [1 if x in toks else 0 for x in AB], sid
 
     kept, dropped = [], collections.Counter()
+    # Regular services share the feed's horizon. Anything that ends well before it is a dated special.
+    sid_end = lambda x: (re.match(r".*_(\d{8})-(\d{8})$", x["service_id"]) or [None] * 3)[2]
+    horizon = collections.Counter(filter(None, map(sid_end, trips))).most_common(1)[0][0]
+    cutoff = (datetime.datetime.strptime(horizon, "%Y%m%d") - datetime.timedelta(days=60)).strftime("%Y%m%d")
+    print("feed horizon", horizon, "special-train cutoff", cutoff, file=sys.stderr)
     for t in trips:
         m = re.match(r"(.*)_(\d{8})-(\d{8})$", t["service_id"])
         if not m:
@@ -163,7 +167,7 @@ def main():
         if end < a.today or start > end:
             dropped["expired_or_invalid"] += 1
             continue
-        if end < "20270101":
+        if end < cutoff:
             dropped["short_special"] += 1
             continue
         no = t["route_id"]
@@ -221,6 +225,8 @@ def main():
         },
         "stations": stations, "cities": cities, "trains": trains,
     }
+    if len(trains) < 2500:  # guard: a stale or broken feed must fail the refresh, not empty the app
+        sys.exit(f"refusing to write: only {len(trains)} trains kept (expected 2,500+)")
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w") as f:
         json.dump(out, f, separators=(",", ":"))

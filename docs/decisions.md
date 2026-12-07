@@ -9,3 +9,5 @@
 - 2026-12-07 Engine checked against the 2017 SQL oracle (HWH, 19-22h depart, 6-10h arrive, 6-10h ride): 10 of 14 new destinations match the old 28. The rest differ because trains changed (13033 moved from 21:25 to 23:35, 12152 no longer calls at Howrah), not because of an engine bug.
 - 2026-12-07 Trips never return to a place already slept in, and the weekday filter advances by the arrival day when the user continues a trip.
 - 2026-12-07 Data refresh runs monthly in `.github/workflows/refresh-data.yml` and opens a PR. Nothing is pushed or published without the user's say-so.
+- 2026-12-07 The berth checkbox only removes trips under 250 km. Chair-car and local trains are already dropped at build time, so the label says so.
+- 2026-12-07 `build_data.py` fails below 2,500 kept trains, and its special-train cutoff is the feed horizon minus 60 days, so a stale feed cannot silently empty the app.
